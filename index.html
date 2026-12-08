@@ -91,6 +91,21 @@ label input[type=checkbox]{accent-color:var(--gold)}
 table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:9px 8px;border-bottom:1px solid var(--bd);text-align:left}th{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}
 .pill{display:inline-block;padding:2px 10px;border-radius:12px;background:rgba(246,208,120,.14);font-size:.74rem;color:var(--gold);font-weight:700}
 [data-th=light] .pill{background:#FBF0D2;color:#7A5608}
+.fcw{perspective:1600px;margin:6px 0 2px}
+.fci{position:relative;display:grid;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.4,.2,.2,1);cursor:pointer;outline:0}
+.fci.on{transform:rotateY(180deg)}
+.fci:focus-visible .fcf{box-shadow:0 0 0 3px var(--gold),var(--sh)}
+.fcf{grid-area:1/1;min-height:300px;padding:26px 26px 22px;border-radius:18px;border:1px solid var(--bd);box-shadow:var(--sh),0 18px 30px -18px rgba(0,0,0,.45);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:left;position:relative;overflow:hidden;background:linear-gradient(180deg,var(--card),var(--card2))}
+.fcf:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--gold)}
+.fcf.bk{transform:rotateY(180deg);background:linear-gradient(180deg,var(--card2),var(--card))}
+.fcf.bk:before{background:var(--acc)}
+.fcf .tag{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--gold)}
+.fcf.bk .tag{color:var(--acc)}
+.fcf .hint{margin-top:auto;font-size:.8rem;color:var(--mu);display:flex;align-items:center;gap:6px}
+.fcw.in{animation:fcin .35s ease-out}
+@keyframes fcin{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.rate{opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .3s .35s,transform .3s .35s}.rate.show{opacity:1;transform:none;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.fci{transition:none}.fcw.in{animation:none}.rate{transition:none}}
 .flash{min-height:250px;display:grid;place-items:center;text-align:left;cursor:pointer}.rate{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.rate .btn{flex:1;min-width:80px}
 footer{max-width:1100px;margin:10px auto 30px;padding:0 16px;color:var(--mu);font-size:.78rem}
 .muted{color:var(--mu)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -214,15 +229,17 @@ function viewCards(){
  var due=dueCards(),fresh=Q.filter(function(q){var r=S.a[q.id];return!(r&&r.n)});
  var h='<div class="kick">Recall</div><h1>Flashcards</h1><div class="card"><p>Every question becomes a case card. Read the case, recall the answer, flip, then grade yourself: Again, Hard, Good, or Easy. Cards you grade Easy return later.</p><div class="grid g3"><div class="tile"><b>'+due.length+'</b><span>due now</span></div><div class="tile"><b>'+fresh.length+'</b><span>new</span></div><div class="tile"><b>'+Q.length+'</b><span>total</span></div></div><div class="row" style="margin-top:12px"><button class="btn" id="fgo">Start cards</button></div></div>';
  $('#app').innerHTML=h;
- $('#fgo').onclick=function(){var l=due.concat(shuffle(fresh)).slice(0,20);if(!l.length)l=shuffle(Q).slice(0,20);CD={l:l,i:0,f:0};cardView()}}
+ $('#fgo').onclick=function(){var l=due.concat(shuffle(fresh)).slice(0,20);if(!l.length)l=shuffle(Q).slice(0,20);CD={l:l,i:0,f:0,s:0};cardView()}}
 function cardView(){
  if(CD.i>=CD.l.length){$('#app').innerHTML='<h1>Cards done</h1><div class="card"><p>You reviewed '+CD.l.length+' cards.</p><button class="btn" id="hm">Home</button></div>';$('#hm').onclick=function(){location.hash='#/home'};return}
  var q=CD.l[CD.i];
- var h='<div class="bar"><b>Flashcards</b><span>Card '+(CD.i+1)+' of '+CD.l.length+'</span><span class="pill">'+esc(T[q.c])+'</span></div><div class="card flash" id="ff" tabindex="0" role="button" aria-label="Flip card"><div>'+(CD.f?'<div class="v" style="font-weight:800;font-size:1.05rem">Answer '+L[q.k]+': '+esc(q.o[q.k])+'</div><p>'+esc(q.p||q.e)+'</p><div class="muted" style="font-size:.85rem">'+esc(q.e)+'</div>':'<div class="stem">'+esc(q.q)+'</div><div class="muted">Recall the answer, then select the card to flip it.</div>')+'</div></div>';
- if(CD.f)h+='<div class="rate"><button class="btn sec" data-g="0">Again</button><button class="btn sec" data-g="1">Hard</button><button class="btn" data-g="2">Good</button><button class="btn ghost" data-g="3">Easy</button></div>';
+ var h='<div class="bar"><b>Flashcards</b><span>Card '+(CD.i+1)+' of '+CD.l.length+'</span><span class="pill">'+esc(T[q.c])+'</span></div><div class="fcw in"><div class="fci" id="ff" tabindex="0" role="button" aria-label="Flip card" aria-pressed="false"><div class="fcf"><div class="tag">Question</div><div class="stem">'+esc(q.q)+'</div><div class="hint">Recall the answer, then tap the card to flip it.</div></div><div class="fcf bk"><div class="tag">Answer</div><div class="v" style="font-weight:800;font-size:1.05rem">'+L[q.k]+'. '+esc(q.o[q.k])+'</div><p style="margin:0">'+esc(q.p||q.e)+'</p><div class="muted" style="font-size:.85rem">'+esc(q.e)+'</div><div class="hint">Tap to flip back.</div></div></div></div>';
+ h+='<div class="rate" id="rt"><button class="btn sec" data-g="0">Again</button><button class="btn sec" data-g="1">Hard</button><button class="btn" data-g="2">Good</button><button class="btn ghost" data-g="3">Easy</button></div>';
  $('#app').innerHTML=h;
- var ff=$('#ff');ff.onclick=function(){CD.f=1;cardView()};ff.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();CD.f=1;cardView()}};
- $$('.rate [data-g]').forEach(function(b){b.onclick=function(){var g=+b.dataset.g,r=rec(q.id);if(!r.n)r.n=0;var iv=[10*6e4,864e5,3*864e5,7*864e5][g];if(g>=2)r.box=(r.box||0)+1;else r.box=0;var mult=g>=2?Math.min(8,Math.pow(2,Math.max(0,r.box-1))):1;r.due=Date.now()+iv*mult;if(!r.n){r.n=1}save();CD.i++;CD.f=0;cardView()}})}
+ var ff=$('#ff'),rt=$('#rt');
+ function flip(){var on=ff.classList.toggle('on');ff.setAttribute('aria-pressed',on?'true':'false');if(on)CD.s=1;rt.classList.toggle('show',!!CD.s)}
+ ff.onclick=flip;ff.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
+ $$('.rate [data-g]').forEach(function(b){b.onclick=function(){var g=+b.dataset.g,r=rec(q.id);if(!r.n)r.n=0;var iv=[10*6e4,864e5,3*864e5,7*864e5][g];if(g>=2)r.box=(r.box||0)+1;else r.box=0;var mult=g>=2?Math.min(8,Math.pow(2,Math.max(0,r.box-1))):1;r.due=Date.now()+iv*mult;if(!r.n){r.n=1}save();CD.i++;CD.f=0;CD.s=0;cardView()}})}
 function viewStats(){
  var days=[],d=new Date();for(var i=13;i>=0;i--){var x=new Date();x.setDate(d.getDate()-i);var k=x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2);days.push([k,S.days[k]||{n:0,c:0}])}
  var mx=Math.max.apply(null,days.map(function(x){return x[1].n}).concat([5]));
